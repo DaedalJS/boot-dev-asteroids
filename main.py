@@ -2,10 +2,20 @@ import pygame
 from constants import *
 from circleshape import *
 from player import *
+from asteroid import *
+from asteroidfield import *
 
 def main():
     pygame.init()
     clock = pygame.time.Clock()
+    updateable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    
+    Player.containers = (updateable, drawable)
+    Asteroid.containers = (asteroids, updateable, drawable)
+    AsteroidField.containers = (updateable)
+    astrofield = AsteroidField()
     dt = 0
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     player = Player((SCREEN_WIDTH/2), (SCREEN_HEIGHT/2))
@@ -16,8 +26,13 @@ def main():
                 return
 
         pygame.Surface.fill(screen, (0,0,0))
-        player.draw(screen)
-        player.update(dt)
+        for drawn in drawable:
+            drawn.draw(screen)
+        updateable.update(dt)
+        for astrd in asteroids:
+            if astrd.collide(player):
+                print("Game over!")
+                exit()
         pygame.display.flip()
         dt = clock.tick(60)/1000
 
